@@ -1,0 +1,6 @@
+[
+  { "id": 1, "code": "COMPANY", "name": "Công ty", "level": 1 },
+  { "id": 2, "code": "DIVISION", "name": "Khối", "level": 2 },
+  { "id": 3, "code": "DEPARTMENT", "name": "Phòng ban", "level": 3 },
+  { "id": 4, "code": "TEAM", "name": "Nhóm", "level": 4 }
+]

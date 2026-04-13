@@ -1,0 +1,50 @@
+[
+  {
+    "id": 1,
+    "employee_id": 1,
+    "organization_unit_id": 1,
+    "job_position_id": 1,
+    "manager_id": null,
+    "change_type": "ONBOARDING",
+    "change_reason": null,
+    "start_date": null,
+    "end_date": null,
+    "is_primary": true
+  },
+  {
+    "id": 2,
+    "employee_id": 2,
+    "organization_unit_id": 1,
+    "job_position_id": 2,
+    "manager_id": null,
+    "change_type": "ONBOARDING",
+    "change_reason": null,
+    "start_date": null,
+    "end_date": null,
+    "is_primary": true
+  },
+  {
+    "id": 3,
+    "employee_id": 3,
+    "organization_unit_id": 4,
+    "job_position_id": 3,
+    "manager_id": null,
+    "change_type": "ONBOARDING",
+    "change_reason": null,
+    "start_date": null,
+    "end_date": null,
+    "is_primary": true
+  },
+  {
+    "id": 4,
+    "employee_id": 4,
+    "organization_unit_id": 4,
+    "job_position_id": 4,
+    "manager_id": null,
+    "change_type": "ONBOARDING",
+    "change_reason": null,
+    "start_date": null,
+    "end_date": null,
+    "is_primary": true
+  }
+]

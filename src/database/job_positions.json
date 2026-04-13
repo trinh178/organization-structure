@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1,
+    "name": "Chủ tịch HĐQT",
+    "code": "CHAIRMAN",
+    "is_manager": true,
+    "job_position_level_id": 1
+  },
+  {
+    "id": 2,
+    "name": "Tổng Giám đốc",
+    "code": "CEO",
+    "is_manager": true,
+    "job_position_level_id": 3
+  },
+  {
+    "id": 3,
+    "name": "Trưởng phòng nhân sự",
+    "code": "HR_MANAGER",
+    "is_manager": true,
+    "job_position_level_id": 6
+  },
+  {
+    "id": 4,
+    "name": "Nhân viên C&B",
+    "code": "CB_STAFF",
+    "is_manager": false,
+    "job_position_level_id": 10
+  }
+]
