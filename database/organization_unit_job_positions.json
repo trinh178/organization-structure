@@ -1,0 +1,22 @@
+[
+  {
+    "id": 1,
+    "organization_unit_id": 1,
+    "job_position_id": 1
+  },
+  {
+    "id": 2,
+    "organization_unit_id": 1,
+    "job_position_id": 2
+  },
+  {
+    "id": 3,
+    "organization_unit_id": 4,
+    "job_position_id": 3
+  },
+  {
+    "id": 4,
+    "organization_unit_id": 4,
+    "job_position_id": 4
+  }
+]

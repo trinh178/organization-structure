@@ -1,0 +1,36 @@
+[
+  { "Id": 1, "OrganizationUnitId": 1, "JobPositionId": 1 },
+  { "Id": 2, "OrganizationUnitId": 1, "JobPositionId": 2 },
+
+  { "Id": 3, "OrganizationUnitId": 4, "JobPositionId": 3 },
+  { "Id": 4, "OrganizationUnitId": 4, "JobPositionId": 4 },
+
+  { "Id": 5, "OrganizationUnitId": 4, "JobPositionId": 17 },
+  { "Id": 6, "OrganizationUnitId": 4, "JobPositionId": 18 },
+  { "Id": 7, "OrganizationUnitId": 4, "JobPositionId": 19 },
+  { "Id": 8, "OrganizationUnitId": 4, "JobPositionId": 20 },
+
+  { "Id": 9, "OrganizationUnitId": 5, "JobPositionId": 16 },
+
+  { "Id": 10, "OrganizationUnitId": 6, "JobPositionId": 5 },
+  { "Id": 11, "OrganizationUnitId": 6, "JobPositionId": 6 },
+  { "Id": 12, "OrganizationUnitId": 6, "JobPositionId": 7 },
+
+  { "Id": 13, "OrganizationUnitId": 7, "JobPositionId": 8 },
+  { "Id": 14, "OrganizationUnitId": 7, "JobPositionId": 9 },
+  { "Id": 15, "OrganizationUnitId": 7, "JobPositionId": 10 },
+  { "Id": 16, "OrganizationUnitId": 7, "JobPositionId": 11 },
+  { "Id": 17, "OrganizationUnitId": 7, "JobPositionId": 12 },
+  { "Id": 18, "OrganizationUnitId": 7, "JobPositionId": 13 },
+  { "Id": 19, "OrganizationUnitId": 7, "JobPositionId": 14 },
+  { "Id": 20, "OrganizationUnitId": 7, "JobPositionId": 15 },
+
+  { "Id": 21, "OrganizationUnitId": 3, "JobPositionId": 21 },
+  { "Id": 22, "OrganizationUnitId": 3, "JobPositionId": 22 },
+  { "Id": 23, "OrganizationUnitId": 3, "JobPositionId": 23 },
+  { "Id": 24, "OrganizationUnitId": 3, "JobPositionId": 24 },
+  { "Id": 25, "OrganizationUnitId": 3, "JobPositionId": 25 },
+  { "Id": 26, "OrganizationUnitId": 3, "JobPositionId": 26 },
+  { "Id": 27, "OrganizationUnitId": 3, "JobPositionId": 27 },
+  { "Id": 28, "OrganizationUnitId": 3, "JobPositionId": 28 }
+]

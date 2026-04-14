@@ -1,0 +1,206 @@
+[
+  {
+    "Id": 1,
+    "Name": "Chủ tịch HĐQT",
+    "Code": "CHAIRMAN",
+    "IsManager": true,
+    "JobPositionLevelId": 1
+  },
+  {
+    "Id": 2,
+    "Name": "Tổng Giám đốc",
+    "Code": "CEO",
+    "IsManager": true,
+    "JobPositionLevelId": 3
+  },
+
+  {
+    "Id": 3,
+    "Name": "Trưởng phòng nhân sự",
+    "Code": "HR_MANAGER",
+    "IsManager": true,
+    "JobPositionLevelId": 6
+  },
+  {
+    "Id": 4,
+    "Name": "Nhân viên C&B",
+    "Code": "CB_STAFF",
+    "IsManager": false,
+    "JobPositionLevelId": 10
+  },
+
+  {
+    "Id": 5,
+    "Name": "Trưởng phòng kinh doanh",
+    "Code": "SALES_MANAGER",
+    "IsManager": true,
+    "JobPositionLevelId": 6
+  },
+  {
+    "Id": 6,
+    "Name": "Nhân viên kinh doanh",
+    "Code": "SALES_STAFF",
+    "IsManager": false,
+    "JobPositionLevelId": 10
+  },
+  {
+    "Id": 7,
+    "Name": "Nhân viên kinh doanh xuất nhập khẩu và Logistics",
+    "Code": "LOGISTICS_SALES_STAFF",
+    "IsManager": false,
+    "JobPositionLevelId": 10
+  },
+
+  {
+    "Id": 8,
+    "Name": "Trưởng phòng tài chính kế toán",
+    "Code": "FIN_MANAGER",
+    "IsManager": true,
+    "JobPositionLevelId": 6
+  },
+
+  {
+    "Id": 9,
+    "Name": "Kế toán tổng hợp",
+    "Code": "GENERAL_ACCOUNTANT",
+    "IsManager": false,
+    "JobPositionLevelId": 9
+  },
+  {
+    "Id": 10,
+    "Name": "Kế toán kho",
+    "Code": "WAREHOUSE_ACCOUNTANT",
+    "IsManager": false,
+    "JobPositionLevelId": 9
+  },
+  {
+    "Id": 11,
+    "Name": "Kế toán tiền lương",
+    "Code": "PAYROLL_ACCOUNTANT",
+    "IsManager": false,
+    "JobPositionLevelId": 9
+  },
+  {
+    "Id": 12,
+    "Name": "Kế toán tài sản cố định",
+    "Code": "FA_ACCOUNTANT",
+    "IsManager": false,
+    "JobPositionLevelId": 9
+  },
+  {
+    "Id": 13,
+    "Name": "Kế toán doanh thu",
+    "Code": "REVENUE_ACCOUNTANT",
+    "IsManager": false,
+    "JobPositionLevelId": 9
+  },
+  {
+    "Id": 14,
+    "Name": "Kế toán chi phí",
+    "Code": "COST_ACCOUNTANT",
+    "IsManager": false,
+    "JobPositionLevelId": 9
+  },
+  {
+    "Id": 15,
+    "Name": "Kế toán công nợ",
+    "Code": "AR_AP_ACCOUNTANT",
+    "IsManager": false,
+    "JobPositionLevelId": 9
+  },
+
+  {
+    "Id": 16,
+    "Name": "Nhân viên IT",
+    "Code": "IT_STAFF",
+    "IsManager": false,
+    "JobPositionLevelId": 10
+  },
+
+  {
+    "Id": 17,
+    "Name": "Chuyên viên tuyển dụng",
+    "Code": "RECRUITMENT_SPECIALIST",
+    "IsManager": false,
+    "JobPositionLevelId": 9
+  },
+  {
+    "Id": 18,
+    "Name": "Chuyên viên hành chính nhân sự",
+    "Code": "HR_ADMIN_SPECIALIST",
+    "IsManager": false,
+    "JobPositionLevelId": 9
+  },
+  {
+    "Id": 19,
+    "Name": "Chuyên viên C&B",
+    "Code": "CB_SPECIALIST",
+    "IsManager": false,
+    "JobPositionLevelId": 9
+  },
+  {
+    "Id": 20,
+    "Name": "Chuyên viên đào tạo và phát triển",
+    "Code": "LD_SPECIALIST",
+    "IsManager": false,
+    "JobPositionLevelId": 9
+  },
+
+  {
+    "Id": 21,
+    "Name": "Nhân viên lái xe máy",
+    "Code": "BIKE_DRIVER",
+    "IsManager": false,
+    "JobPositionLevelId": 10
+  },
+  {
+    "Id": 22,
+    "Name": "Nhân viên lái xe tải",
+    "Code": "TRUCK_DRIVER",
+    "IsManager": false,
+    "JobPositionLevelId": 10
+  },
+
+  {
+    "Id": 23,
+    "Name": "Nhân viên điều vận đội xe/bãi",
+    "Code": "FLEET_DISPATCHER",
+    "IsManager": false,
+    "JobPositionLevelId": 10
+  },
+  {
+    "Id": 24,
+    "Name": "Nhân viên hải quan",
+    "Code": "CUSTOMS_STAFF",
+    "IsManager": false,
+    "JobPositionLevelId": 10
+  },
+  {
+    "Id": 25,
+    "Name": "Nhân viên cảng, điều phối container",
+    "Code": "PORT_COORDINATOR",
+    "IsManager": false,
+    "JobPositionLevelId": 10
+  },
+  {
+    "Id": 26,
+    "Name": "Nhân viên giao nhận",
+    "Code": "FORWARDING_STAFF",
+    "IsManager": false,
+    "JobPositionLevelId": 10
+  },
+  {
+    "Id": 27,
+    "Name": "Nhân viên hiện trường",
+    "Code": "FIELD_STAFF",
+    "IsManager": false,
+    "JobPositionLevelId": 10
+  },
+  {
+    "Id": 28,
+    "Name": "Nhân viên chứng từ",
+    "Code": "DOCUMENTATION_STAFF",
+    "IsManager": false,
+    "JobPositionLevelId": 10
+  }
+]

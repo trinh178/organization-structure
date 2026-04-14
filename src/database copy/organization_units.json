@@ -1,0 +1,67 @@
+[
+  {
+    "Id": 1,
+    "Name": "Công ty HVA",
+    "Code": "HVA",
+    "ShortName": "HVA",
+    "Address": "",
+    "OrganizationUnitLevelId": 1,
+    "ParentId": null
+  },
+
+  {
+    "Id": 2,
+    "Name": "Khối văn phòng",
+    "Code": "CORP",
+    "ShortName": "CORP",
+    "Address": "",
+    "OrganizationUnitLevelId": 2,
+    "ParentId": 1
+  },
+  {
+    "Id": 3,
+    "Name": "Khối vận hành",
+    "Code": "OPS",
+    "ShortName": "OPS",
+    "Address": "",
+    "OrganizationUnitLevelId": 2,
+    "ParentId": 1
+  },
+
+  {
+    "Id": 4,
+    "Name": "Phòng nhân sự",
+    "Code": "HR",
+    "ShortName": "HR",
+    "Address": "",
+    "OrganizationUnitLevelId": 3,
+    "ParentId": 2
+  },
+  {
+    "Id": 5,
+    "Name": "Phòng IT",
+    "Code": "IT",
+    "ShortName": "IT",
+    "Address": "",
+    "OrganizationUnitLevelId": 3,
+    "ParentId": 2
+  },
+  {
+    "Id": 6,
+    "Name": "Phòng kinh doanh",
+    "Code": "SALES",
+    "ShortName": "SALES",
+    "Address": "",
+    "OrganizationUnitLevelId": 3,
+    "ParentId": 2
+  },
+  {
+    "Id": 7,
+    "Name": "Phòng tài chính kế toán",
+    "Code": "FIN",
+    "ShortName": "FIN",
+    "Address": "",
+    "OrganizationUnitLevelId": 3,
+    "ParentId": 2
+  }
+]

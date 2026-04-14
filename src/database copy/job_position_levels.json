@@ -1,0 +1,20 @@
+[
+  { "Id": 1, "Code": "CH", "Name": "Chủ tịch HĐQT", "Level": 1 },
+  { "Id": 2, "Code": "BOD", "Name": "Hội đồng quản trị", "Level": 2 },
+  { "Id": 3, "Code": "CEO", "Name": "Tổng Giám đốc (CEO)", "Level": 3 },
+  { "Id": 4, "Code": "VP", "Name": "Phó TGĐ (Vice PresIdent)", "Level": 4 },
+  { "Id": 5, "Code": "DR", "Name": "Giám đốc bộ phận (Director)", "Level": 5 },
+  { "Id": 6, "Code": "MG", "Name": "Trưởng phòng (Manager)", "Level": 6 },
+  { "Id": 7, "Code": "TL", "Name": "Trưởng nhóm (Team Lead)", "Level": 7 },
+  {
+    "Id": 8,
+    "Code": "SSE",
+    "Name": "Chuyên viên cao cấp (Senior)",
+    "Level": 8
+  },
+  { "Id": 9, "Code": "SE", "Name": "Chuyên viên (Specialist)", "Level": 9 },
+  { "Id": 10, "Code": "ST", "Name": "Nhân viên (Staff)", "Level": 10 },
+  { "Id": 11, "Code": "PR", "Name": "Probation (Thử việc)", "Level": 11 },
+  { "Id": 12, "Code": "IN", "Name": "Intern (Thực tập sinh)", "Level": 12 },
+  { "Id": 13, "Code": "AP", "Name": "Học việc (Apprentice)", "Level": 13 }
+]

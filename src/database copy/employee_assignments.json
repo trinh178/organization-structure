@@ -1,0 +1,50 @@
+[
+  {
+    "Id": 1,
+    "EmployeeId": 1,
+    "OrganizationUnitId": 1,
+    "JobPositionId": 1,
+    "ManagerId": null,
+    "ChangeType": "ONBOARDING",
+    "ChangeReason": null,
+    "StartDate": null,
+    "EndDate": null,
+    "IsPrimary": true
+  },
+  {
+    "Id": 2,
+    "EmployeeId": 2,
+    "OrganizationUnitId": 1,
+    "JobPositionId": 2,
+    "ManagerId": null,
+    "ChangeType": "ONBOARDING",
+    "ChangeReason": null,
+    "StartDate": null,
+    "EndDate": null,
+    "IsPrimary": true
+  },
+  {
+    "Id": 3,
+    "EmployeeId": 3,
+    "OrganizationUnitId": 4,
+    "JobPositionId": 3,
+    "ManagerId": null,
+    "ChangeType": "ONBOARDING",
+    "ChangeReason": null,
+    "StartDate": null,
+    "EndDate": null,
+    "IsPrimary": true
+  },
+  {
+    "Id": 4,
+    "EmployeeId": 4,
+    "OrganizationUnitId": 4,
+    "JobPositionId": 4,
+    "ManagerId": null,
+    "ChangeType": "ONBOARDING",
+    "ChangeReason": null,
+    "StartDate": null,
+    "EndDate": null,
+    "IsPrimary": true
+  }
+]

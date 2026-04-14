@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "name": "Công ty HVA",
+    "code": "HVA",
+    "short_name": "HVA",
+    "address": "",
+    "organization_unit_level_id": 1,
+    "parent_id": null
+  },
+  {
+    "id": 2,
+    "name": "Khối văn phòng",
+    "code": "CORP",
+    "short_name": "CORP",
+    "address": "",
+    "organization_unit_level_id": 2,
+    "parent_id": 1
+  },
+  {
+    "id": 3,
+    "name": "Khối vận hành",
+    "code": "OPS",
+    "short_name": "OPS",
+    "address": "",
+    "organization_unit_level_id": 2,
+    "parent_id": 1
+  },
+  {
+    "id": 4,
+    "name": "Phòng nhân sự",
+    "code": "HR",
+    "short_name": "HR",
+    "address": "",
+    "organization_unit_level_id": 3,
+    "parent_id": 2
+  },
+  {
+    "id": 5,
+    "name": "Phòng IT",
+    "code": "IT",
+    "short_name": "IT",
+    "address": "",
+    "organization_unit_level_id": 3,
+    "parent_id": 2
+  }
+]
