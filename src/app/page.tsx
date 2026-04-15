@@ -1,515 +1,456 @@
-import employees from "@/database/employees.json";
+"use client";
+
+import { useState } from "react";
+
 import employeeAssignments from "@/database/employee_assignments.json";
-import jobPositions from "@/database/job_positions.json";
+import employees from "@/database/employees.json";
 import jobPositionLevels from "@/database/job_position_levels.json";
+import jobPositions from "@/database/job_positions.json";
 import organizationUnitJobPositions from "@/database/organization_unit_job_positions.json";
 import organizationUnitLevels from "@/database/organization_unit_levels.json";
 import organizationUnits from "@/database/organization_units.json";
 
 type OrganizationUnit = {
-  id: number;
+  id: string;
   name: string;
   code: string;
-  short_name: string;
-  organization_unit_level_id: number;
-  parent_id: number | null;
+  organization_unit_level_id: string;
+  organization_unit_parent_id: string | null;
+  is_deleted: boolean;
 };
 
-type OrganizationLevel = {
-  id: number;
+type OrganizationUnitLevel = {
+  id: string;
   name: string;
-  code: string;
   level: number;
-};
-
-type Assignment = {
-  employee_id: number;
-  organization_unit_id: number;
-  job_position_id: number;
-  end_date: string | null;
+  is_deleted: boolean;
 };
 
 type JobPosition = {
-  id: number;
+  id: string;
   name: string;
   code: string;
-  is_manager: boolean;
-  job_position_level_id: number;
+  job_position_level_id: string;
+  is_deleted: boolean;
 };
 
 type JobPositionLevel = {
-  id: number;
-  code: string;
+  id: string;
   name: string;
   level: number;
+  is_deleted: boolean;
 };
 
-type UnitTreeNode = OrganizationUnit & {
-  children: UnitTreeNode[];
+type Employee = {
+  id: string;
+  fullname: string;
+  avatar: string;
 };
 
-type PositionTreeNode = JobPosition & {
-  children: PositionTreeNode[];
+type EmployeeAssignment = {
+  employee_id: string;
+  organization_unit_id: string;
+  job_position_id: string;
+  is_primary: boolean;
+  end_date: string | null;
+  is_deleted: boolean;
 };
 
-const levelsById = new Map<number, OrganizationLevel>(
-  (organizationUnitLevels as OrganizationLevel[]).map((level) => [level.id, level]),
-);
+type OrganizationUnitJobPosition = {
+  organization_unit_id: string;
+  job_position_id: string;
+  is_deleted: boolean;
+};
 
-const positionsById = new Map<number, JobPosition>(
-  (jobPositions as JobPosition[]).map((position) => [position.id, position]),
-);
+type JobPositionTreeNode = {
+  id: string;
+  name: string;
+  code: string;
+  level: number;
+  levelName: string;
+  employees: Employee[];
+  children: JobPositionTreeNode[];
+};
 
-const positionLevelsById = new Map<number, JobPositionLevel>(
-  (jobPositionLevels as JobPositionLevel[]).map((level) => [level.id, level]),
-);
+type OrganizationUnitTreeNode = {
+  id: string;
+  name: string;
+  code: string;
+  level: number;
+  levelName: string;
+  jobPositionRoots: JobPositionTreeNode[];
+  children: OrganizationUnitTreeNode[];
+};
 
-const employeeNameById = new Map<number, string>(
-  employees.map((employee) => [employee.id, employee.fullname]),
-);
-
-const activeAssignments = (employeeAssignments as Assignment[]).filter(
-  (assignment) => assignment.end_date === null,
-);
-
-const assignmentsByUnitId = new Map<number, Assignment[]>();
-for (const assignment of activeAssignments) {
-  const currentAssignments = assignmentsByUnitId.get(assignment.organization_unit_id) ?? [];
-  currentAssignments.push(assignment);
-  assignmentsByUnitId.set(assignment.organization_unit_id, currentAssignments);
-}
-
-const allowedPositionsByUnitId = new Map<number, string[]>();
-const allowedPositionIdsByUnitId = new Map<number, number[]>();
-for (const rule of organizationUnitJobPositions) {
-  const position = positionsById.get(rule.job_position_id);
-  if (!position) continue;
-
-  const current = allowedPositionsByUnitId.get(rule.organization_unit_id) ?? [];
-  current.push(position.name);
-  allowedPositionsByUnitId.set(rule.organization_unit_id, current);
-
-  const currentIds = allowedPositionIdsByUnitId.get(rule.organization_unit_id) ?? [];
-  currentIds.push(rule.job_position_id);
-  allowedPositionIdsByUnitId.set(rule.organization_unit_id, currentIds);
-}
-
-function buildTree(units: OrganizationUnit[]): UnitTreeNode[] {
-  const byParent = new Map<number | null, OrganizationUnit[]>();
-  for (const unit of units) {
-    const siblings = byParent.get(unit.parent_id) ?? [];
-    siblings.push(unit);
-    byParent.set(unit.parent_id, siblings);
+const organizationUnitLevelColorMap: Record<
+  number,
+  {
+    container: string;
+    levelBadge: string;
+    levelNameBadge: string;
+    title: string;
+    subtitle: string;
+    sectionBorder: string;
+    sectionTitle: string;
   }
+> = {
+  1: {
+    container: "border-violet-300 bg-violet-50",
+    levelBadge: "bg-violet-100 text-violet-800",
+    levelNameBadge: "border-violet-200 text-violet-700",
+    title: "text-violet-950",
+    subtitle: "text-violet-700",
+    sectionBorder: "border-violet-200",
+    sectionTitle: "text-violet-800",
+  },
+  2: {
+    container: "border-sky-300 bg-sky-50",
+    levelBadge: "bg-sky-100 text-sky-800",
+    levelNameBadge: "border-sky-200 text-sky-700",
+    title: "text-sky-950",
+    subtitle: "text-sky-700",
+    sectionBorder: "border-sky-200",
+    sectionTitle: "text-sky-800",
+  },
+  3: {
+    container: "border-emerald-300 bg-emerald-50",
+    levelBadge: "bg-emerald-100 text-emerald-800",
+    levelNameBadge: "border-emerald-200 text-emerald-700",
+    title: "text-emerald-950",
+    subtitle: "text-emerald-700",
+    sectionBorder: "border-emerald-200",
+    sectionTitle: "text-emerald-800",
+  },
+  4: {
+    container: "border-amber-300 bg-amber-50",
+    levelBadge: "bg-amber-100 text-amber-800",
+    levelNameBadge: "border-amber-200 text-amber-700",
+    title: "text-amber-950",
+    subtitle: "text-amber-700",
+    sectionBorder: "border-amber-200",
+    sectionTitle: "text-amber-800",
+  },
+};
 
-  const createNode = (unit: OrganizationUnit): UnitTreeNode => ({
-    ...unit,
-    children: (byParent.get(unit.id) ?? []).map(createNode),
-  });
-
-  return (byParent.get(null) ?? []).map(createNode);
-}
-
-function buildPositionTree(positions: JobPosition[]): PositionTreeNode[] {
-  const sortedBySeniority = [...positions].sort((a, b) => {
-    const aLevel = positionLevelsById.get(a.job_position_level_id)?.level ?? Number.MAX_SAFE_INTEGER;
-    const bLevel = positionLevelsById.get(b.job_position_level_id)?.level ?? Number.MAX_SAFE_INTEGER;
-    return aLevel - bLevel || a.id - b.id;
-  });
-
-  const levels = new Map<number, JobPosition[]>();
-  for (const position of sortedBySeniority) {
-    const seniority = positionLevelsById.get(position.job_position_level_id)?.level;
-    if (!seniority) continue;
-    const bucket = levels.get(seniority) ?? [];
-    bucket.push(position);
-    levels.set(seniority, bucket);
-  }
-
-  const orderedLevels = [...levels.keys()].sort((a, b) => a - b);
-  if (orderedLevels.length === 0) return [];
-
-  const nodesById = new Map<number, PositionTreeNode>();
-  for (const position of sortedBySeniority) {
-    nodesById.set(position.id, { ...position, children: [] });
-  }
-
-  const roots: PositionTreeNode[] = [];
-  let previousLevelNodes: PositionTreeNode[] = [];
-
-  orderedLevels.forEach((level, levelIndex) => {
-    const currentNodes = (levels.get(level) ?? [])
-      .map((position) => nodesById.get(position.id))
-      .filter((node): node is PositionTreeNode => Boolean(node));
-
-    if (levelIndex === 0) {
-      roots.push(...currentNodes);
-      previousLevelNodes = currentNodes;
-      return;
+function getOrganizationUnitLevelColors(level: number) {
+  return (
+    organizationUnitLevelColorMap[level] ?? {
+      container: "border-slate-300 bg-slate-50",
+      levelBadge: "bg-slate-100 text-slate-800",
+      levelNameBadge: "border-slate-200 text-slate-700",
+      title: "text-slate-950",
+      subtitle: "text-slate-700",
+      sectionBorder: "border-slate-200",
+      sectionTitle: "text-slate-800",
     }
+  );
+}
 
-    if (previousLevelNodes.length === 0) {
-      roots.push(...currentNodes);
-      previousLevelNodes = currentNodes;
-      return;
-    }
+function buildJobPositionTreeForUnit(
+  unitId: string,
+  unitJobPositions: OrganizationUnitJobPosition[],
+  activeJobPositions: JobPosition[],
+  activeJobPositionLevels: JobPositionLevel[],
+  activeAssignments: EmployeeAssignment[],
+  allEmployees: Employee[],
+): JobPositionTreeNode[] {
+  const positionById = new Map(activeJobPositions.map((position) => [position.id, position]));
+  const levelById = new Map(activeJobPositionLevels.map((level) => [level.id, level]));
+  const employeeById = new Map(allEmployees.map((employee) => [employee.id, employee]));
 
-    // When a level has many positions, spread them under the nearest upper level.
-    currentNodes.forEach((node, index) => {
-      const parent = previousLevelNodes[index % previousLevelNodes.length];
-      parent.children.push(node);
+  const assignedPositionIds = unitJobPositions
+    .filter((item) => item.organization_unit_id === unitId)
+    .map((item) => item.job_position_id)
+    .filter((positionId) => positionById.has(positionId));
+
+  const uniquePositionIds = Array.from(new Set(assignedPositionIds));
+  const nodesById = new Map<string, JobPositionTreeNode>();
+
+  uniquePositionIds.forEach((positionId) => {
+    const position = positionById.get(positionId);
+    if (!position) return;
+
+    const levelInfo = levelById.get(position.job_position_level_id);
+    const level = levelInfo?.level ?? 999;
+    const levelName = levelInfo?.name ?? "Unknown";
+
+    const employeesInPosition = activeAssignments
+      .filter(
+        (assignment) =>
+          assignment.organization_unit_id === unitId && assignment.job_position_id === positionId,
+      )
+      .map((assignment) => employeeById.get(assignment.employee_id))
+      .filter((employee): employee is Employee => Boolean(employee));
+
+    nodesById.set(positionId, {
+      id: position.id,
+      name: position.name,
+      code: position.code,
+      level,
+      levelName,
+      employees: employeesInPosition,
+      children: [],
     });
-    previousLevelNodes = currentNodes;
   });
+
+  const orderedNodes = Array.from(nodesById.values()).sort((a, b) => a.level - b.level);
+  const roots: JobPositionTreeNode[] = [];
+
+  for (const node of orderedNodes) {
+    let parent: JobPositionTreeNode | undefined;
+    for (let i = orderedNodes.length - 1; i >= 0; i -= 1) {
+      const candidate = orderedNodes[i];
+      if (candidate.level < node.level) {
+        if (!parent || candidate.level > parent.level) {
+          parent = candidate;
+        }
+      }
+    }
+
+    if (parent) {
+      parent.children.push(node);
+    } else {
+      roots.push(node);
+    }
+  }
 
   return roots;
 }
 
-function buildPositionTreeFromIds(positionIds: number[]): PositionTreeNode[] {
-  const selectedPositions = positionIds
-    .map((id) => positionsById.get(id))
-    .filter((position): position is JobPosition => Boolean(position));
+function buildOrganizationUnitTree(): OrganizationUnitTreeNode[] {
+  const activeOrganizationUnits = (organizationUnits as OrganizationUnit[]).filter(
+    (item) => !item.is_deleted,
+  );
+  const activeOrganizationUnitLevels = (organizationUnitLevels as OrganizationUnitLevel[]).filter(
+    (item) => !item.is_deleted,
+  );
+  const activeJobPositions = (jobPositions as JobPosition[]).filter((item) => !item.is_deleted);
+  const activeJobPositionLevels = (jobPositionLevels as JobPositionLevel[]).filter(
+    (item) => !item.is_deleted,
+  );
+  const activeAssignments = (employeeAssignments as EmployeeAssignment[]).filter(
+    (item) => !item.is_deleted && item.is_primary && !item.end_date,
+  );
+  const activeUnitJobPositions = (organizationUnitJobPositions as OrganizationUnitJobPosition[]).filter(
+    (item) => !item.is_deleted,
+  );
+  const allEmployees = employees as Employee[];
 
-  return buildPositionTree(selectedPositions);
+  const unitLevelById = new Map(activeOrganizationUnitLevels.map((level) => [level.id, level]));
+  const nodesById = new Map<string, OrganizationUnitTreeNode>();
+
+  activeOrganizationUnits.forEach((unit) => {
+    const levelInfo = unitLevelById.get(unit.organization_unit_level_id);
+    nodesById.set(unit.id, {
+      id: unit.id,
+      name: unit.name,
+      code: unit.code,
+      level: levelInfo?.level ?? 999,
+      levelName: levelInfo?.name ?? "Unknown",
+      jobPositionRoots: buildJobPositionTreeForUnit(
+        unit.id,
+        activeUnitJobPositions,
+        activeJobPositions,
+        activeJobPositionLevels,
+        activeAssignments,
+        allEmployees,
+      ),
+      children: [],
+    });
+  });
+
+  const roots: OrganizationUnitTreeNode[] = [];
+
+  activeOrganizationUnits.forEach((unit) => {
+    const currentNode = nodesById.get(unit.id);
+    if (!currentNode) return;
+
+    if (unit.organization_unit_parent_id && nodesById.has(unit.organization_unit_parent_id)) {
+      const parentNode = nodesById.get(unit.organization_unit_parent_id);
+      parentNode?.children.push(currentNode);
+    } else {
+      roots.push(currentNode);
+    }
+  });
+
+  const sortOrganizationTree = (nodes: OrganizationUnitTreeNode[]) => {
+    nodes.sort((a, b) => a.level - b.level || a.name.localeCompare(b.name, "vi"));
+    nodes.forEach((node) => sortOrganizationTree(node.children));
+  };
+  sortOrganizationTree(roots);
+
+  return roots;
 }
 
-function UnitNode({ node }: { node: UnitTreeNode }) {
-  const level = levelsById.get(node.organization_unit_level_id);
-  const members = assignmentsByUnitId.get(node.id) ?? [];
-  const allowedPositions = allowedPositionsByUnitId.get(node.id) ?? [];
-  const memberNames = members.map(
-    (assignment) => employeeNameById.get(assignment.employee_id) ?? "Unknown employee",
+function JobPositionCard({ node }: { node: JobPositionTreeNode }) {
+  return (
+    <div className="w-[220px] rounded-md border border-gray-200 bg-white p-3">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <span className="inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gray-700">
+          Level {node.level}
+        </span>
+        <span className="inline-flex items-center rounded-full border border-gray-200 px-2 py-0.5 text-[10px] text-gray-600">
+          {node.levelName}
+        </span>
+      </div>
+      <p className="text-sm font-semibold text-gray-900">{node.name}</p>
+      <p className="text-xs text-gray-500">
+        {node.code}
+      </p>
+
+      <ul className="mt-2 space-y-1">
+        {node.employees.length > 0 ? (
+          node.employees.map((employee) => (
+            <li key={employee.id} className="flex items-center gap-2 text-xs text-gray-700">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={employee.avatar}
+                alt={employee.fullname}
+                className="h-5 w-5 rounded-full border border-gray-200 object-cover"
+              />
+              <span>{employee.fullname}</span>
+            </li>
+          ))
+        ) : (
+          <li className="text-xs text-gray-400">Chưa có nhân sự</li>
+        )}
+      </ul>
+    </div>
   );
+}
+
+function JobPositionChartNode({ node }: { node: JobPositionTreeNode }) {
+  const hasChildren = node.children.length > 0;
 
   return (
-    <div className="flex min-w-max flex-col items-center">
-      <div className="w-72 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm transition hover:shadow-md">
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-base font-semibold text-zinc-900 sm:text-lg">{node.name}</h3>
-          <span className="rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-semibold text-zinc-700">
-            {node.code}
-          </span>
-          <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
-            {level?.name ?? "Unknown level"}
-          </span>
-        </div>
+    <div className="inline-flex flex-col items-center">
+      <JobPositionCard node={node} />
 
-        <div className="mt-3 grid gap-2 text-sm text-zinc-600 sm:grid-cols-2">
-          <p>
-            Nhan su hien tai: <strong>{members.length}</strong>
-          </p>
-          <p>
-            Chuc danh duoc phep: <strong>{allowedPositions.length}</strong>
-          </p>
-        </div>
-
-        <div className="mt-3 text-sm text-zinc-600">
-          <p className="font-medium text-zinc-700">Chuc danh hop le</p>
-          {allowedPositions.length > 0 ? (
-            <div className="mt-2 flex flex-wrap gap-2">
-              {allowedPositions.map((position) => (
-                <span
-                  key={`${node.id}-${position}`}
-                  className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700"
-                >
-                  {position}
-                </span>
+      {hasChildren && (
+        <>
+          <div className="h-4 w-px bg-gray-300" />
+          <div className="relative pt-4">
+            <div className="absolute left-1/2 top-0 h-4 w-px -translate-x-1/2 bg-gray-300" />
+            {node.children.length > 1 && (
+              <div className="absolute left-[6rem] right-[6rem] top-0 h-px bg-gray-300" />
+            )}
+            <div className="flex items-start justify-center gap-4 px-3">
+              {node.children.map((childNode) => (
+                <div key={childNode.id} className="relative pt-4">
+                  <div className="absolute left-1/2 top-0 h-4 w-px -translate-x-1/2 bg-gray-300" />
+                  <JobPositionChartNode node={childNode} />
+                </div>
               ))}
             </div>
-          ) : (
-            <p className="mt-1 italic">Chua khai bao</p>
-          )}
-        </div>
-
-        {memberNames.length > 0 ? (
-          <div className="mt-3 text-sm text-zinc-600">
-            <p className="font-medium text-zinc-700">Nhan su</p>
-            <ul className="mt-2 flex flex-wrap gap-2">
-              {memberNames.map((name) => (
-                <li
-                  key={`${node.id}-${name}`}
-                  className="rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs"
-                >
-                  {name}
-                </li>
-              ))}
-            </ul>
           </div>
-        ) : null}
-      </div>
-
-      {node.children.length > 0 ? (
-        <div className="mt-3 flex w-full flex-col items-center">
-          <span className="h-6 w-px bg-zinc-300" />
-          <div className="h-px w-[calc(100%-5rem)] bg-zinc-300" />
-          <div className="mt-0.5 flex items-start justify-center gap-8">
-            {node.children.map((child) => (
-              <div key={child.id} className="flex flex-col items-center">
-                <span className="h-6 w-px bg-zinc-300" />
-                <UnitNode node={child} />
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : null}
+        </>
+      )}
     </div>
   );
 }
 
-function PositionNode({ node }: { node: PositionTreeNode }) {
-  const level = positionLevelsById.get(node.job_position_level_id);
-  const holders = activeAssignments
-    .filter((assignment) => assignment.job_position_id === node.id)
-    .map((assignment) => employeeNameById.get(assignment.employee_id) ?? "Unknown employee");
+function JobPositionTree({ nodes }: { nodes: JobPositionTreeNode[] }) {
+  if (nodes.length === 0) return <p className="text-xs text-gray-500">Chưa có job position</p>;
 
   return (
-    <div className="flex min-w-max flex-col items-center">
-      <div className="w-72 rounded-xl border border-indigo-200 bg-white p-4 shadow-sm transition hover:shadow-md">
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-base font-semibold text-zinc-900 sm:text-lg">{node.name}</h3>
-          <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">
-            {node.code}
-          </span>
-          <span className="rounded-full bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-700">
-            Cap {level?.level ?? "-"}
-          </span>
-          {node.is_manager ? (
-            <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">
-              Manager
-            </span>
-          ) : null}
-        </div>
-
-        <p className="mt-3 text-sm text-zinc-600">
-          Nhan su dang giu vi tri: <strong>{holders.length}</strong>
-        </p>
-
-        {holders.length > 0 ? (
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {holders.map((name) => (
-              <li
-                key={`${node.id}-${name}`}
-                className="rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs text-zinc-700"
-              >
-                {name}
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </div>
-
-      {node.children.length > 0 ? (
-        <div className="mt-3 flex w-full flex-col items-center">
-          <span className="h-6 w-px bg-zinc-300" />
-          <div className="h-px w-[calc(100%-5rem)] bg-zinc-300" />
-          <div className="mt-0.5 flex items-start justify-center gap-8">
-            {node.children.map((child) => (
-              <div key={child.id} className="flex flex-col items-center">
-                <span className="h-6 w-px bg-zinc-300" />
-                <PositionNode node={child} />
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : null}
+    <div className="flex min-w-fit items-start justify-center gap-4 pb-2">
+      {nodes.map((node) => (
+        <JobPositionChartNode key={node.id} node={node} />
+      ))}
     </div>
   );
 }
 
-function CombinedPositionNode({
-  node,
-  holdersByPositionId,
-}: {
-  node: PositionTreeNode;
-  holdersByPositionId: Map<number, string[]>;
-}) {
-  const seniority = positionLevelsById.get(node.job_position_level_id)?.level;
-  const holders = holdersByPositionId.get(node.id) ?? [];
+function OrganizationUnitCard({ node }: { node: OrganizationUnitTreeNode }) {
+  const [isJobPositionVisible, setIsJobPositionVisible] = useState(true);
+  const colors = getOrganizationUnitLevelColors(node.level);
 
   return (
-    <div className="flex min-w-max flex-col items-center">
-      <div className="w-64 rounded-md border border-zinc-200 bg-white p-2.5">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-xs font-semibold text-zinc-900">{node.name}</span>
-          <span className="rounded-full bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700">
-            L{seniority ?? "-"}
-          </span>
-          {node.is_manager ? (
-            <span className="rounded-full bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">
-              M
-            </span>
-          ) : null}
-        </div>
-        <p className="mt-1 text-[11px] text-zinc-600">So nguoi: {holders.length}</p>
-        {holders.length > 0 ? (
-          <ul className="mt-1 flex flex-wrap gap-1">
-            {holders.map((name) => (
-              <li
-                key={`${node.id}-${name}`}
-                className="rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] text-zinc-700"
-              >
-                {name}
-              </li>
-            ))}
-          </ul>
-        ) : null}
+    <div
+      className={`inline-block min-w-[320px] w-fit rounded-xl border p-4 shadow-sm ${colors.container}`}
+    >
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <span
+          className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${colors.levelBadge}`}
+        >
+          Level {node.level}
+        </span>
+        <span
+          className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] ${colors.levelNameBadge}`}
+        >
+          {node.levelName}
+        </span>
       </div>
+      <p className={`text-base font-semibold ${colors.title}`}>{node.name}</p>
+      <p className={`text-xs ${colors.subtitle}`}>{node.code}</p>
 
-      {node.children.length > 0 ? (
-        <div className="mt-2 flex w-full flex-col items-center">
-          <span className="h-4 w-px bg-zinc-300" />
-          <div className="h-px w-[calc(100%-3rem)] bg-zinc-300" />
-          <div className="mt-0.5 flex items-start justify-center gap-4">
-            {node.children.map((child) => (
-              <div key={child.id} className="flex flex-col items-center">
-                <span className="h-4 w-px bg-zinc-300" />
-                <CombinedPositionNode node={child} holdersByPositionId={holdersByPositionId} />
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-function CombinedNode({ node }: { node: UnitTreeNode }) {
-  const level = levelsById.get(node.organization_unit_level_id);
-  const unitAssignments = assignmentsByUnitId.get(node.id) ?? [];
-  const allowedPositionIds = allowedPositionIdsByUnitId.get(node.id) ?? [];
-  const unitPositionTree = buildPositionTreeFromIds(allowedPositionIds);
-
-  const holdersByPositionId = new Map<number, string[]>();
-  for (const positionId of allowedPositionIds) {
-    const holders = unitAssignments
-      .filter((assignment) => assignment.job_position_id === positionId)
-      .map((assignment) => employeeNameById.get(assignment.employee_id) ?? "Unknown employee");
-    holdersByPositionId.set(positionId, holders);
-  }
-
-  return (
-    <div className="flex min-w-max flex-col items-center">
-      <div className="w-104 rounded-xl border border-teal-200 bg-white p-4 shadow-sm transition hover:shadow-md">
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-base font-semibold text-zinc-900 sm:text-lg">{node.name}</h3>
-          <span className="rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-semibold text-zinc-700">
-            {node.code}
-          </span>
-          <span className="rounded-full bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-700">
-            {level?.name ?? "Unknown level"}
-          </span>
-        </div>
-
-        <p className="mt-2 text-sm text-zinc-600">
-          Nhan su hien tai: <strong>{unitAssignments.length}</strong>
-        </p>
-
-        {allowedPositionIds.length > 0 ? (
-          <div className="mt-3 rounded-lg border border-zinc-200 bg-zinc-50 p-3">
-            <p className="text-sm font-medium text-zinc-700">
-              Cay job position trong don vi
-            </p>
-            <div className="mt-2 overflow-x-auto">
-              <div className="flex min-w-max justify-center">
-                {unitPositionTree.map((positionNode) => (
-                  <CombinedPositionNode
-                    key={`${node.id}-${positionNode.id}`}
-                    node={positionNode}
-                    holdersByPositionId={holdersByPositionId}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
-        ) : null}
-      </div>
-
-      {node.children.length > 0 ? (
-        <div className="mt-3 flex w-full flex-col items-center">
-          <span className="h-6 w-px bg-zinc-300" />
-          <div className="h-px w-[calc(100%-5rem)] bg-zinc-300" />
-          <div className="mt-0.5 flex items-start justify-center gap-8">
-            {node.children.map((child) => (
-              <div key={child.id} className="flex flex-col items-center">
-                <span className="h-6 w-px bg-zinc-300" />
-                <CombinedNode node={child} />
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-export default function Home() {
-  const tree = buildTree(organizationUnits as OrganizationUnit[]);
-  const positionTree = buildPositionTree(jobPositions as JobPosition[]);
-  const totalUnits = organizationUnits.length;
-  const totalEmployees = employees.length;
-  const totalAssignments = activeAssignments.length;
-
-  return (
-    <main className="min-h-screen bg-linear-to-b from-zinc-50 to-white px-4 py-10 sm:px-6">
-      <div className="mx-auto max-w-6xl space-y-6">
-        <header className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
-          <h1 className="text-2xl font-bold text-zinc-900 sm:text-3xl">So do co cau to chuc</h1>
-          <p className="mt-2 text-sm text-zinc-600">
-            Du lieu duoc doc truc tiep tu thu muc <code>src/database</code>.
+      <div className={`mt-4 border-t pt-3 ${colors.sectionBorder}`}>
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <p className={`text-xs font-semibold uppercase tracking-wide ${colors.sectionTitle}`}>
+            Job Positions
           </p>
+          <button
+            type="button"
+            onClick={() => setIsJobPositionVisible((prev) => !prev)}
+            className="rounded border border-gray-300 bg-white px-2 py-1 text-[10px] font-semibold text-gray-700 hover:bg-gray-50"
+          >
+            {isJobPositionVisible ? "Ẩn job position" : "Hiển thị job position"}
+          </button>
+        </div>
+        {isJobPositionVisible && <JobPositionTree nodes={node.jobPositionRoots} />}
+      </div>
+    </div>
+  );
+}
 
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl bg-zinc-50 p-3">
-              <p className="text-xs text-zinc-500">Tong don vi</p>
-              <p className="text-xl font-semibold text-zinc-900">{totalUnits}</p>
+function OrganizationChartNode({ node }: { node: OrganizationUnitTreeNode }) {
+  const hasChildren = node.children.length > 0;
+
+  return (
+    <div className="inline-flex flex-col items-center">
+      <OrganizationUnitCard node={node} />
+
+      {hasChildren && (
+        <>
+          <div className="h-6 w-px bg-sky-300" />
+          <div className="relative pt-6">
+            <div className="absolute left-1/2 top-0 h-6 w-px -translate-x-1/2 bg-sky-300" />
+            {node.children.length > 1 && (
+              <div className="absolute left-[10rem] right-[10rem] top-0 h-px bg-sky-300" />
+            )}
+            <div className="flex items-start justify-center gap-10 px-4">
+              {node.children.map((childNode) => (
+                <div key={childNode.id} className="relative pt-6">
+                  <div className="absolute left-1/2 top-0 h-6 w-px -translate-x-1/2 bg-sky-300" />
+                  <OrganizationChartNode node={childNode} />
+                </div>
+              ))}
             </div>
-            <div className="rounded-xl bg-zinc-50 p-3">
-              <p className="text-xs text-zinc-500">Tong nhan su</p>
-              <p className="text-xl font-semibold text-zinc-900">{totalEmployees}</p>
-            </div>
-            <div className="rounded-xl bg-zinc-50 p-3">
-              <p className="text-xs text-zinc-500">Phan cong hien hanh</p>
-              <p className="text-xl font-semibold text-zinc-900">{totalAssignments}</p>
-            </div>
           </div>
-        </header>
+        </>
+      )}
+    </div>
+  );
+}
 
-        <section className="overflow-x-auto rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
-          <div className="flex min-w-max justify-center">
-            {tree.map((node) => (
-              <UnitNode key={node.id} node={node} />
-            ))}
-          </div>
-        </section>
+function OrganizationUnitTree({ nodes }: { nodes: OrganizationUnitTreeNode[] }) {
+  return (
+    <div className="flex min-w-fit items-start justify-center gap-12 px-4 pb-4">
+      {nodes.map((node) => (
+        <OrganizationChartNode key={node.id} node={node} />
+      ))}
+    </div>
+  );
+}
 
-        <section className="space-y-3 overflow-x-auto rounded-2xl border border-indigo-200 bg-white p-5 shadow-sm">
-          <div>
-            <h2 className="text-xl font-semibold text-zinc-900">So do chuc danh</h2>
-            <p className="text-sm text-zinc-600">
-              Node duoc ve theo <code>job_position</code>, sap theo cap do seniority.
-            </p>
-          </div>
-          <div className="flex min-w-max justify-center">
-            {positionTree.map((node) => (
-              <PositionNode key={node.id} node={node} />
-            ))}
-          </div>
-        </section>
+export default function Page() {
+  const organizationTree = buildOrganizationUnitTree();
 
-        <section className="space-y-3 overflow-x-auto rounded-2xl border border-teal-200 bg-white p-5 shadow-sm">
-          <div>
-            <h2 className="text-xl font-semibold text-zinc-900">So do ket hop</h2>
-            <p className="text-sm text-zinc-600">
-              Mot node la <code>organization_unit</code>, ben trong node hien thi cac{" "}
-              <code>job_position</code> va nhan su dang giu vi tri do.
-            </p>
-          </div>
-          <div className="flex min-w-max justify-center">
-            {tree.map((node) => (
-              <CombinedNode key={`combined-${node.id}`} node={node} />
-            ))}
-          </div>
-        </section>
+  return (
+    <main className="min-h-screen bg-gray-50 p-6">
+      <h1 className="mb-5 text-2xl font-bold text-gray-900">Organization Structure Tree View</h1>
+      <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <OrganizationUnitTree nodes={organizationTree} />
       </div>
     </main>
   );

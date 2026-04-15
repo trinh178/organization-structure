@@ -1,6 +1,54 @@
 [
-  { "id": 1, "code": "COMPANY", "name": "Công ty", "level": 1 },
-  { "id": 2, "code": "DIVISION", "name": "Khối", "level": 2 },
-  { "id": 3, "code": "DEPARTMENT", "name": "Phòng ban", "level": 3 },
-  { "id": 4, "code": "TEAM", "name": "Nhóm", "level": 4 }
+  {
+    "id": "3f8e9c2a-7b1d-4e5f-9a3c-2d8b6f1e4a7d",
+    "name": "Công ty",
+    "code": "COMPANY",
+    "level": 1,
+    "created_by": "System",
+    "modified_by": null,
+    "deleted_by": null,
+    "created_on_utc": "2026-04-14T07:24:53.069Z",
+    "modified_on_utc": null,
+    "deleted_on_utc": null,
+    "is_deleted": false
+  },
+  {
+    "id": "a1b2c3d4-5e6f-4789-9a3c-2d8b6f1e4a7e",
+    "name": "Khối",
+    "code": "DIVISION",
+    "level": 2,
+    "created_by": "System",
+    "modified_by": null,
+    "deleted_by": null,
+    "created_on_utc": "2026-04-14T07:24:53.069Z",
+    "modified_on_utc": null,
+    "deleted_on_utc": null,
+    "is_deleted": false
+  },
+  {
+    "id": "b7c8d9e0-f1a2-4b3c-8d6e-7f8e9a0b1c2d",
+    "name": "Phòng ban",
+    "code": "DEPARTMENT",
+    "level": 3,
+    "created_by": "System",
+    "modified_by": null,
+    "deleted_by": null,
+    "created_on_utc": "2026-04-14T07:24:53.069Z",
+    "modified_on_utc": null,
+    "deleted_on_utc": null,
+    "is_deleted": false
+  },
+  {
+    "id": "c3d4e5f6-a7b8-4c9d-9e0f-1a2b3c4d5e6f",
+    "name": "Nhóm",
+    "code": "TEAM",
+    "level": 4,
+    "created_by": "System",
+    "modified_by": null,
+    "deleted_by": null,
+    "created_on_utc": "2026-04-14T07:24:53.069Z",
+    "modified_on_utc": null,
+    "deleted_on_utc": null,
+    "is_deleted": false
+  }
 ]
